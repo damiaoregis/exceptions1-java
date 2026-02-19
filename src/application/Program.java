@@ -1,52 +1,54 @@
 package application;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.Scanner;
 
-
-import entities.ImportedProduct;
-import entities.Product;
-import entities.UsedProduct;
+import model.entities.Reservation;
 
 public class Program {
-   public static void main(String[] args) {
-		Locale.setDefault(Locale.US);   
-		Scanner sc = new Scanner(System.in);
-			
-		List<Product> list = new java.util.ArrayList<>();
+    public static void main(String[] args) {
+        Locale.setDefault(Locale.US);
+        Scanner sc = new Scanner(System.in);
 
-		System.out.print("Enter number of products: ");
-		int n = sc.nextInt();
-		for (int i=1; i<=n; i++) {
-			System.out.println("Product #" + i + " data:");
-			System.out.print("Common, used or imported (c/u/i)? ");
-			char response = sc.next().charAt(0);
-			System.out.print("Name: ");
-			sc.nextLine();	
-			String name = sc.nextLine();
-			System.out.print("Price: ");	
-			double price = sc.nextDouble();
-			if (response == 'c') {
-				list.add(new Product(name, price));
-			}
-			else if (response == 'u') {
-				System.out.print("Manufacture date (DD/MM/YYYY): ");
-				String manufactureDate = sc.next();
-				list.add(new UsedProduct(name, price, manufactureDate));
-			}
-			else {
-				System.out.print("Customs fee: ");
-				double customsFee = sc.nextDouble();
-				list.add(new ImportedProduct(name, price, customsFee));
-			}	
-	}
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        try {
+            System.out.println("Room Number: ");
+            int roomNumber = sc.nextInt();
 
-		System.out.println();
-		System.out.println("PRICE TAGS:");
-		for (Product prod : list) {
-			System.out.println(prod.priceTag());
-		}
-	sc.close();
-  }
+            System.out.println("Check-in date (dd/MM/yyyy): ");
+            String checkInStr = sc.next();
+            System.out.println("Check-out date (dd/MM/yyyy): ");
+            String checkOutStr = sc.next();
+
+            LocalDate checkIn = LocalDate.parse(checkInStr, fmt);
+            LocalDate checkOut = LocalDate.parse(checkOutStr, fmt);
+
+            Reservation reservation = new Reservation(roomNumber, checkIn, checkOut);
+            System.out.println("Reservation: " + reservation);
+
+            System.out.println();
+            System.out.println("Enter data to update the reservation:");
+            System.out.println("Check-in date (dd/MM/yyyy): ");
+            checkInStr = sc.next();
+            System.out.println("Check-out date (dd/MM/yyyy): ");
+            checkOutStr = sc.next();
+
+            checkIn = LocalDate.parse(checkInStr, fmt);
+            checkOut = LocalDate.parse(checkOutStr, fmt);
+
+            reservation.updateDates(checkIn, checkOut);
+
+            System.out.println("Updated Reservation: " + reservation);
+        } catch (DateTimeParseException e) {
+            System.out.println("Invalid date format");
+        } 
+        catch (model.excepitions.DomainException e) {
+            System.out.println("Error in reservation: " + e.getMessage());
+        }
+        
+        sc.close();
+    }
 }
